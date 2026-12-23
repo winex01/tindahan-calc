@@ -18,7 +18,11 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'category_id' => CategoryFactory::new(),
+            'name' => ucwords(fake()->words(2, true)),
+            'price' => fake()->numberBetween(5, 150),
+            'stock' => fake()->numberBetween(0, 50),
+            'is_active' => true,
         ];
     }
 }
