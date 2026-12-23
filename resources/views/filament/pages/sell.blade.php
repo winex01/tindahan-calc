@@ -5,14 +5,7 @@
         <x-filament::input type="search" wire:model.live.debounce.300ms="search" placeholder="Search item" />
     </x-filament::input.wrapper>
 
-    <x-filament::input.wrapper>
-        <x-filament::input.select wire:model.live="categoryId">
-            <option value="">All categories</option>
-            @foreach ($categories as $id => $name)
-                <option value="{{ $id }}">{{ $name }}</option>
-            @endforeach
-        </x-filament::input.select>
-    </x-filament::input.wrapper>
+    {{ $this->filterForm }}
 
     <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px;">
         @foreach ($products as $product)
@@ -82,7 +75,7 @@
                             @endforeach
                         </x-filament::input.select>
                     </x-filament::input.wrapper>
-                    <x-filament::button color="warning" wire:click="checkout('utang')">Save as utang</x-filament::button>
+                    <x-filament::button color="info" wire:click="checkout('utang')">Save as utang</x-filament::button>
                 </div>
             @endif
         </div>

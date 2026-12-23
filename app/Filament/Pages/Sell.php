@@ -7,8 +7,10 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
 use BackedEnum;
+use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithPagination;
@@ -22,7 +24,7 @@ class Sell extends Page
     protected string $view = 'filament.pages.sell';
 
     public string $search = '';
-    public string $categoryId = '';
+    public ?string $categoryId = null;
     public array $cart = [];
     public $otherAmount = '';
     public $cash = '';
@@ -144,6 +146,18 @@ class Sell extends Page
     protected function warn(string $message): void
     {
         Notification::make()->warning()->title($message)->send();
+    }
+
+    public function filterForm(Schema $schema): Schema
+    {
+        return $schema->components([
+            Select::make('categoryId')
+                ->hiddenLabel()
+                ->placeholder('All categories')
+                ->options(fn () => Category::orderBy('name')->pluck('name', 'id'))
+                ->searchable()
+                ->live(),
+        ]);
     }
 
     protected function getViewData(): array
