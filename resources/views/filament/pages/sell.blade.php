@@ -1,5 +1,36 @@
 <x-filament-panels::page>
-    <div>Today's sales: <strong>₱{{ number_format($todayTotal, 2) }}</strong></div>
+    <div x-data="{ open: false }" style="border:1px solid #8884; border-radius:12px; padding:12px;">
+        <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open"
+            style="display:flex; justify-content:space-between; width:100%; gap:8px;">
+            <span x-show="! open">Today's sales: <strong>₱{{ number_format($todayTotal, 2) }}</strong></span>
+            <strong x-show="open" x-cloak>Today's breakdown</strong>
+            <span x-text="open ? '▲' : '▼'">▼</span>
+        </button>
+
+        <div x-show="open" x-cloak style="display:grid; gap:4px; margin-top:12px;">
+            <div style="display:flex; justify-content:space-between;">
+                <span>Cash sales</span>
+                <span>₱{{ number_format($todayCash, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Utang sales</span>
+                <span>₱{{ number_format($todayUtang, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Total sales</span>
+                <span>₱{{ number_format($todayTotal, 2) }}</span>
+            </div>
+            <hr>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Utang payments received</span>
+                <span>₱{{ number_format($todayPayments, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Cash collected</span>
+                <span>₱{{ number_format($cashCollected, 2) }}</span>
+            </div>
+        </div>
+    </div>
 
     <x-filament::input.wrapper>
         <x-filament::input type="search" wire:model.live.debounce.300ms="search" placeholder="Search item" />

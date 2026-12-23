@@ -37,6 +37,11 @@ class SaleResource extends Resource
                     ->badge()
                     ->color(fn (string $state) => $state === 'cash' ? 'success' : 'warning'),
                 TextColumn::make('customer.name')->placeholder('—'),
+                TextColumn::make('voided_at')
+                    ->label('Status')
+                    ->badge()
+                    ->color('danger')
+                    ->formatStateUsing(fn () => 'Voided'),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
@@ -59,6 +64,14 @@ class SaleResource extends Resource
                     ])
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Close'),
+
+                Action::make('void')
+                    ->icon(Heroicon::OutlinedXCircle)
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->visible(fn (Sale $record) => ! $record->voided_at)
+                    ->action(fn (Sale $record) => $record->void())
+                    ->successNotificationTitle('Sale voided'),
             ]);
     }
 

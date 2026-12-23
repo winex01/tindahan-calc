@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\UtangPayment;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -170,7 +171,11 @@ class Sell extends Page
                 ->paginate(9),
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
             'customers' => Customer::orderBy('name')->pluck('name', 'id'),
-            'todayTotal' => Sale::whereDate('created_at', today())->sum('total'),
+            'todayCash' => $cashToday = Sale::whereDate('created_at', today())->whereNull('voided_at')->where('payment_type', 'cash')->sum('total'),
+            'todayUtang' => $utangToday = Sale::whereDate('created_at', today())->whereNull('voided_at')->where('payment_type', 'utang')->sum('total'),
+            'todayPayments' => $paymentsToday = UtangPayment::whereDate('created_at', today())->sum('amount'),
+            'todayTotal' => $cashToday + $utangToday,
+            'cashCollected' => $cashToday + $paymentsToday,
         ];
     }
 }

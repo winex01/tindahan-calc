@@ -21,7 +21,10 @@ class Customer extends Model
 
     public function getBalanceAttribute(): float
     {
-        $utang = $this->sales()->where('payment_type', 'utang')->sum('total');
+        $utang = $this->sales()
+            ->where('payment_type', 'utang')
+            ->whereNull('voided_at')
+            ->sum('total');
 
         return round($utang - $this->payments()->sum('amount'), 2);
     }
