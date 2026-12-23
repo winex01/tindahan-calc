@@ -154,7 +154,7 @@ class Sell extends Page
             Select::make('categoryId')
                 ->hiddenLabel()
                 ->placeholder('All categories')
-                ->options(fn () => Category::orderBy('name')->pluck('name', 'id'))
+                ->options(Category::orderBy('name')->pluck('name', 'id')->all())
                 ->searchable()
                 ->live(),
         ]);
