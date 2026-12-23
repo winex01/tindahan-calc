@@ -11,9 +11,12 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
+use Livewire\WithPagination;
 
 class Sell extends Page
 {
+    use WithPagination;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingCart;
     protected static ?int $navigationSort = 1;
     protected string $view = 'filament.pages.sell';
@@ -25,6 +28,16 @@ class Sell extends Page
     public $cash = '';
     public string $customerId = '';
     public string $paymentType = 'cash';
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedCategoryId(): void
+    {
+        $this->resetPage();
+    }
 
     public function add(int $id): void
     {
@@ -140,7 +153,7 @@ class Sell extends Page
                 ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
                 ->when($this->categoryId, fn ($q) => $q->where('category_id', $this->categoryId))
                 ->orderBy('name')
-                ->get(),
+                ->paginate(9),
             'categories' => Category::orderBy('name')->pluck('name', 'id'),
             'customers' => Customer::orderBy('name')->pluck('name', 'id'),
             'todayTotal' => Sale::whereDate('created_at', today())->sum('total'),

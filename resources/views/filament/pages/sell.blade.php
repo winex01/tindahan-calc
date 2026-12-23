@@ -28,6 +28,8 @@
         @endforeach
     </div>
 
+    <x-filament::pagination :paginator="$products" />
+
     <x-filament::section heading="Cart">
         @forelse ($cart as $key => $item)
             <div wire:key="cart-{{ $key }}" style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
