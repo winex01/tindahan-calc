@@ -18,6 +18,11 @@ class ProductsTable
                 ImageColumn::make('image')->disk('public'),
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('price')->money('PHP')->sortable(),
+                TextColumn::make('cost')->label('Puhunan')->money('PHP')->placeholder('—'),
+                TextColumn::make('tubo')
+                    ->state(fn ($record) => $record->cost === null ? null : $record->price - $record->cost)
+                    ->money('PHP')
+                    ->placeholder('—'),
                 TextColumn::make('stock')->placeholder('—'),
             ])
             ->filters([SelectFilter::make('category')->relationship('category', 'name')])

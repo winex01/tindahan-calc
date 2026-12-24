@@ -57,6 +57,7 @@ class Sell extends Page
             'product_id' => $product->id,
             'product_name' => $product->name,
             'price' => (float) $product->price,
+            'cost' => $product->cost === null ? null : (float) $product->cost,
             'quantity' => $qty,
         ];
     }

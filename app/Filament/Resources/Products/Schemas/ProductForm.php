@@ -17,6 +17,7 @@ class ProductForm
                 FileUpload::make('image')->image()->disk('public')->directory('products'),
                 TextInput::make('name')->required()->maxLength(255),
                 TextInput::make('price')->required()->numeric()->minValue(0)->prefix('₱'),
+                TextInput::make('cost')->label('Puhunan (per piece)')->numeric()->minValue(0)->prefix('₱'),
                 Select::make('category_id')->relationship('category', 'name')->searchable()->preload(),
                 TextInput::make('stock')->integer()->minValue(0)->helperText('Leave empty if not counted'),
                 Toggle::make('is_active')->default(true),

@@ -7,11 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SaleItem extends Model
 {
-    protected $fillable = ['sale_id', 'product_id', 'product_name', 'price', 'quantity'];
+    protected $fillable = ['sale_id', 'product_id', 'product_name', 'price', 'cost', 'quantity'];
 
     protected function casts(): array
     {
-        return ['price' => 'decimal:2', 'quantity' => 'integer'];
+        return ['price' => 'decimal:2', 'cost' => 'decimal:2', 'quantity' => 'integer'];
     }
 
     public function sale(): BelongsTo
