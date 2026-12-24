@@ -62,6 +62,11 @@ class Sell extends Page
         ];
     }
 
+    public function quickCash(?int $amount = null): void
+    {
+        $this->cash = $amount ?? $this->total();
+    }
+
     public function addOther(): void
     {
         if (! is_numeric($this->otherAmount) || $this->otherAmount <= 0) {

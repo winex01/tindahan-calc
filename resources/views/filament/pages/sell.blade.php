@@ -91,6 +91,15 @@
 
             @if ($paymentType === 'cash')
                 <div wire:key="pay-cash" style="display:grid; gap:8px;">
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <x-filament::button size="sm" color="gray" wire:click="quickCash">Exact</x-filament::button>
+                        @foreach ([20, 50, 100, 200, 500, 1000] as $amount)
+                            <x-filament::button size="sm" color="gray" wire:key="quick-{{ $amount }}" wire:click="quickCash({{ $amount }})">
+                                ₱{{ number_format($amount) }}
+                            </x-filament::button>
+                        @endforeach
+                    </div>
+
                     <x-filament::input.wrapper>
                         <x-filament::input type="number" step="0.01" wire:model="cash" placeholder="Cash received" />
                     </x-filament::input.wrapper>
