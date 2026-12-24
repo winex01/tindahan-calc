@@ -13,6 +13,12 @@ class CustomerForm
         return $schema->components([
             TextInput::make('name')->required()->maxLength(255),
             TextInput::make('phone')->tel(),
+            TextInput::make('credit_limit')
+                ->label('Utang limit')
+                ->numeric()
+                ->minValue(0)
+                ->prefix('₱')
+                ->helperText('Leave empty for no limit'),
             Textarea::make('notes'),
         ]);
     }

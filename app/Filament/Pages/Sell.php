@@ -120,6 +120,15 @@ class Sell extends Page
             return;
         }
 
+        if ($type === 'utang') {
+            $customer = Customer::findOrFail($this->customerId);
+
+            if ($customer->credit_limit !== null && round($customer->balance + $total, 2) > $customer->credit_limit) {
+                $this->warn('Over the utang limit');
+                return;
+            }
+        }
+
         $change = $type === 'cash' ? round($this->cash - $total, 2) : 0;
 
         DB::transaction(function () use ($type, $total, $change) {

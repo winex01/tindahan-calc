@@ -18,6 +18,13 @@ class CustomersTable
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('phone'),
                 TextColumn::make('balance')->label('Utang')->money('PHP'),
+                TextColumn::make('credit_limit')->label('Limit')->money('PHP')->placeholder('No limit'),
+                TextColumn::make('utang_days')
+                    ->label('Unpaid for')
+                    ->suffix(' days')
+                    ->badge()
+                    ->color(fn (int $state) => $state >= 30 ? 'danger' : 'gray')
+                    ->placeholder('—'),
             ])
             ->recordActions([
                 Action::make('pay')
