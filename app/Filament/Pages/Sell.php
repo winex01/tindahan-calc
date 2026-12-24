@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Expense;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\UtangPayment;
@@ -182,6 +183,8 @@ class Sell extends Page
             'todayPayments' => $paymentsToday = UtangPayment::whereDate('created_at', today())->sum('amount'),
             'todayTotal' => $cashToday + $utangToday,
             'cashCollected' => $cashToday + $paymentsToday,
+            'todayExpenses' => $expensesToday = Expense::whereDate('created_at', today())->sum('amount'),
+            'cashLeft' => $cashToday + $paymentsToday - $expensesToday,
         ];
     }
 }

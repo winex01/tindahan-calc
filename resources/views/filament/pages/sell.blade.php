@@ -25,10 +25,20 @@
                 <span>Utang payments received</span>
                 <span>₱{{ number_format($todayPayments, 2) }}</span>
             </div>
+
             <div style="display:flex; justify-content:space-between; font-weight:bold;">
                 <span>Cash collected</span>
                 <span>₱{{ number_format($cashCollected, 2) }}</span>
             </div>
+            <div style="display:flex; justify-content:space-between;">
+                <span>Expenses</span>
+                <span>−₱{{ number_format($todayExpenses, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                <span>Cash after expenses</span>
+                <span>₱{{ number_format($cashLeft, 2) }}</span>
+            </div>
+
         </div>
     </div>
 
