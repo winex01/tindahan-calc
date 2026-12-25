@@ -56,8 +56,17 @@ class SaleResource extends Resource
                                 TextEntry::make('product_name')->label('Item'),
                                 TextEntry::make('quantity')->label('Qty'),
                                 TextEntry::make('price')->money('PHP'),
+                                TextEntry::make('kind')
+                                    ->label('Type')
+                                    ->badge()
+                                    ->color(fn (string $state) => match ($state) {
+                                        'Counted' => 'success',
+                                        'Other amount' => 'warning',
+                                        'Deleted item' => 'danger',
+                                        default => 'gray',
+                                    }),
                             ])
-                            ->columns(3),
+                            ->columns(4),
                         TextEntry::make('total')->money('PHP'),
                         TextEntry::make('cash_received')->money('PHP'),
                         TextEntry::make('change')->label('Sukli')->money('PHP'),

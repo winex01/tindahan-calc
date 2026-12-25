@@ -29,6 +29,7 @@ class Sell extends Page
     public ?string $categoryId = null;
     public array $cart = [];
     public $otherAmount = '';
+    public string $otherName = '';
     public $cash = '';
     public string $customerId = '';
     public string $paymentType = 'cash';
@@ -75,14 +76,16 @@ class Sell extends Page
             return;
         }
 
+        $name = trim($this->otherName);
+
         $this->cart[uniqid('o')] = [
             'product_id' => null,
-            'product_name' => 'Other',
+            'product_name' => $name === '' ? 'Other' : 'Other: ' . mb_substr($name, 0, 100),
             'price' => round((float) $this->otherAmount, 2),
             'quantity' => 1,
         ];
 
-        $this->otherAmount = '';
+        $this->reset('otherAmount', 'otherName');
     }
 
     public function decrease(string $key): void

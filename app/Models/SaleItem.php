@@ -28,4 +28,13 @@ class SaleItem extends Model
     {
         return round($this->price * $this->quantity, 2);
     }
+
+    public function getKindAttribute(): string
+    {
+        if ($this->product_id === null) {
+            return str_starts_with($this->product_name, 'Other') ? 'Other amount' : 'Deleted item';
+        }
+
+        return $this->product?->stock === null ? 'Not counted' : 'Counted';
+    }
 }

@@ -26,7 +26,7 @@ class ProductsTable
                     ->state(fn (Product $record) => $record->cost === null ? null : $record->price - $record->cost)
                     ->money('PHP')
                     ->placeholder('—'),
-                TextColumn::make('stock')->placeholder('—'),
+                TextColumn::make('stock')->placeholder('Not counted'),
             ])
             ->filters([SelectFilter::make('category')->relationship('category', 'name')])
             ->recordActions([

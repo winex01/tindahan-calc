@@ -84,6 +84,9 @@
 
         <div style="display:grid; gap:8px;">
             <x-filament::input.wrapper>
+                <x-filament::input.wrapper>
+                    <x-filament::input type="text" wire:model="otherName" placeholder="Description (optional)" />
+                </x-filament::input.wrapper>
                 <x-filament::input type="number" step="0.01" wire:model="otherAmount" placeholder="Other amount" />
             </x-filament::input.wrapper>
             <x-filament::button color="gray" wire:click="addOther">Add other amount</x-filament::button>
