@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Expenses;
 
 use App\Filament\Resources\Expenses\Pages\ManageExpenses;
 use App\Models\Expense;
+use App\Support\Pin;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -38,7 +39,10 @@ class ExpenseResource extends Resource
                 TextColumn::make('amount')->money('PHP'),
             ])
             ->defaultSort('created_at', 'desc')
-            ->recordActions([EditAction::make(), DeleteAction::make()]);
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make()->schema([Pin::field()]),
+            ]);
     }
 
     public static function getPages(): array

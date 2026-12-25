@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Products\Tables;
 
 use App\Models\Product;
+use App\Support\Pin;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -40,7 +42,11 @@ class ProductsTable
                             ->label('New puhunan per piece (optional)')
                             ->numeric()
                             ->minValue(0)
-                            ->prefix('₱'),
+                            ->prefix('₱')
+                            ->live(onBlur: true),
+                        Pin::field()
+                            ->label('PIN (to change puhunan)')
+                            ->visible(fn (Get $get) => Pin::isSet() && filled($get('cost'))),
                     ])
                     ->action(function (Product $record, array $data) {
                         $record->increment(
@@ -51,7 +57,7 @@ class ProductsTable
                     })
                     ->successNotificationTitle('Stock added'),
                 EditAction::make(),
-                DeleteAction::make(),
+                DeleteAction::make()->schema([Pin::field()]),
             ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers\RelationManagers;
 
+use App\Support\Pin;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -20,6 +21,6 @@ class PaymentsRelationManager extends RelationManager
                 TextColumn::make('note')->placeholder('—'),
             ])
             ->defaultSort('created_at', 'desc')
-            ->recordActions([DeleteAction::make()]);
+            ->recordActions([DeleteAction::make()->schema([Pin::field()])]);
     }
 }

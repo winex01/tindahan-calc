@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Tables;
 
+use App\Support\Pin;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
@@ -16,12 +17,9 @@ class CategoriesTable
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('products_count')->counts('products')->label('Products'),
             ])
-            ->filters([
-                //
-            ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make()
+                DeleteAction::make()->schema([Pin::field()]),
             ]);
     }
 }

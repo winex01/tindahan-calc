@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sales;
 
 use App\Filament\Resources\Sales\Pages\ManageSales;
 use App\Models\Sale;
+use App\Support\Pin;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -73,11 +74,11 @@ class SaleResource extends Resource
                     ])
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Close'),
-
                 Action::make('void')
                     ->icon(Heroicon::OutlinedXCircle)
                     ->color('danger')
                     ->requiresConfirmation()
+                    ->schema([Pin::field()])
                     ->visible(fn (Sale $record) => ! $record->voided_at)
                     ->action(fn (Sale $record) => $record->void())
                     ->successNotificationTitle('Sale voided'),
