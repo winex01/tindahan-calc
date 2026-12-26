@@ -7,11 +7,15 @@ use App\Support\Pin;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Repeater;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
 
@@ -22,81 +26,144 @@ class Settings extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
     protected static ?int $navigationSort = 7;
 
-    protected function getHeaderActions(): array
+    public ?array $menuData = [];
+    public ?array $pinData = [];
+
+    public function mount(): void
     {
-        return [
-            Action::make('resetMenu')
-                ->label('Reset menu')
-                ->color('gray')
-                ->requiresConfirmation()
-                ->action(function () {
-                    auth()->user()->forceFill(['bottom_menu' => null])->save();
+        $this->menuForm->fill(['items' => BottomMenu::selected()]);
+        $this->pinForm->fill();
+    }
 
-                    $this->redirect(static::getUrl());
-                }),
+    public function menuForm(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('menuData')
+            ->components([
+                Section::make('Bottom menu')
+                    ->description('Choose up to 5. The first one is leftmost.')
+                    ->schema([
+                        Select::make('items')
+                            ->hiddenLabel()
+                            ->options(BottomMenu::options())
+                            ->multiple()
+                            ->reorderable()
+                            ->required()
+                            ->maxItems(5),
+                    ])
+                    ->footerActions([
+                        Action::make('saveMenu')
+                            ->label('Save')
+                            ->action(function () {
+                                BottomMenu::save($this->menuForm->getState()['items']);
+                                $this->menuSaved('Bottom menu saved');
+                            }),
+                        Action::make('resetMenu')
+                            ->label('Reset to default')
+                            ->link()
+                            ->color('gray')
+                            ->requiresConfirmation()
+                            ->action(function () {
+                                auth()->user()->forceFill(['bottom_menu' => null])->save();
+                                $this->menuSaved('Bottom menu reset');
+                            }),
+                    ]),
+            ]);
+    }
 
-            Action::make('bottomMenu')
-                ->label('Bottom menu')
-                ->fillForm(fn () => ['items' => BottomMenu::selected()])
-                ->schema([
-                    Select::make('items')
-                        ->label('Menus (first is leftmost)')
-                        ->options(BottomMenu::options())
-                        ->multiple()
-                        ->reorderable()
-                        ->required()
-                        ->maxItems(5),
-                ])
-                ->action(function (array $data) {
-                    BottomMenu::save($data['items']);
+    public function pinForm(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('pinData')
+            ->components([
+                Section::make('Security')
+                    ->description(fn () => Pin::isSet()
+                        ? 'Change your PIN.'
+                        : 'Set a PIN to protect voiding, deleting and price changes.')
+                    ->schema([
+                        Pin::field()->label('Current PIN'),
+                        TextInput::make('password')
+                            ->label('Account password')
+                            ->password()
+                            ->required()
+                            ->currentPassword()
+                            ->visible(fn () => ! Pin::isSet()),
+                        ...Pin::newPinFields(),
+                    ])
+                    ->footerActions([
+                        Action::make('savePin')
+                            ->label(fn () => Pin::isSet() ? 'Change PIN' : 'Set PIN')
+                            ->action(function () {
+                                $code = Pin::save($this->pinForm->getState()['new_pin']);
+                                $this->pinForm->fill();
+                                $this->showCode($code);
+                            }),
+                        $this->forgotPin(),
+                    ]),
+            ]);
+    }
 
-                    Notification::make()->success()->title('Bottom menu saved')->send();
+    protected function forgotPin(): Action
+    {
+        return Action::make('forgotPin')
+            ->label('Forgot PIN?')
+            ->link()
+            ->color('gray')
+            ->visible(fn () => Pin::isSet())
+            ->schema([
+                Radio::make('method')
+                    ->label('Verify with')
+                    ->options(['password' => 'Account password', 'code' => 'Recovery code'])
+                    ->default('password')
+                    ->required()
+                    ->live(),
+                TextInput::make('password')
+                    ->label('Account password')
+                    ->password()
+                    ->required()
+                    ->currentPassword()
+                    ->visible(fn (Get $get) => $get('method') === 'password'),
+                TextInput::make('code')
+                    ->label('Recovery code')
+                    ->required()
+                    ->visible(fn (Get $get) => $get('method') === 'code')
+                    ->rule(fn () => function (string $attribute, $value, Closure $fail) {
+                        if ($error = Pin::check(strtoupper(trim($value)), 'recovery_code')) {
+                            $fail($error);
+                        }
+                    }),
+                ...Pin::newPinFields(),
+                TextInput::make('new_password')
+                    ->label('New password')
+                    ->password()
+                    ->required()
+                    ->minLength(8)
+                    ->visible(fn (Get $get) => $get('method') === 'code'),
+                TextInput::make('new_password_confirmation')
+                    ->label('Repeat new password')
+                    ->password()
+                    ->required()
+                    ->same('new_password')
+                    ->visible(fn (Get $get) => $get('method') === 'code'),
+            ])
+            ->action(function (array $data) {
+                if (filled($data['new_password'] ?? null)) {
+                    $hash = Hash::make($data['new_password']);
+                    auth()->user()->forceFill(['password' => $hash])->save();
 
-                    $this->redirect(static::getUrl());
-                }),
+                    // Keeps the user logged in after the password changes
+                    session()->put(['password_hash_' . Filament::getAuthGuard() => $hash]);
+                }
 
-            Action::make('setPin')
-                ->label(fn () => Pin::isSet() ? 'Change PIN' : 'Set PIN')
-                ->schema([
-                    Pin::field()->label('Current PIN'),
-                    TextInput::make('password')->label('Account password')
-                        ->password()->required()->currentPassword()
-                        ->visible(fn () => ! Pin::isSet()),
-                    ...Pin::newPinFields(),
-                ])
-                ->action(fn (array $data) => $this->showCode(Pin::save($data['new_pin']))),
+                $this->showCode(Pin::save($data['new_pin']));
+            });
+    }
 
-            Action::make('forgotPin')
-                ->label('Forgot PIN')
-                ->color('gray')
-                ->visible(fn () => Pin::isSet())
-                ->schema([
-                    TextInput::make('password')->label('Account password')
-                        ->password()->required()->currentPassword(),
-                    ...Pin::newPinFields(),
-                ])
-                ->action(fn (array $data) => $this->showCode(Pin::save($data['new_pin']))),
+    protected function menuSaved(string $message): void
+    {
+        Notification::make()->success()->title($message)->send();
 
-            Action::make('recover')
-                ->label('Use recovery code')
-                ->color('gray')
-                ->visible(fn () => Pin::isSet())
-                ->schema([
-                    TextInput::make('code')->label('Recovery code')->required()
-                        ->rule(fn () => function (string $attribute, $value, Closure $fail) {
-                            if ($error = Pin::check(strtoupper(trim($value)), 'recovery_code')) {
-                                $fail($error);
-                            }
-                        }),
-                    ...Pin::newPinFields(),
-                    TextInput::make('new_password')->password()->required()->minLength(8),
-                    TextInput::make('new_password_confirmation')->password()->required()->same('new_password'),
-                ])
-                ->action(function (array $data) {
-                    auth()->user()->forceFill(['password' => Hash::make($data['new_password'])])->save();
-                    $this->showCode(Pin::save($data['new_pin']));
-                }),
-        ];
+        $this->redirect(static::getUrl());
     }
 
     protected function showCode(string $code): void

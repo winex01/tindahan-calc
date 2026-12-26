@@ -1,3 +1,5 @@
 <x-filament-panels::page>
-    {{-- Page content --}}
+    {{ $this->menuForm }}
+
+    {{ $this->pinForm }}
 </x-filament-panels::page>
