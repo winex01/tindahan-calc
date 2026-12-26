@@ -1,14 +1,7 @@
 @auth
     @php
-        $items = [
-            ['Sell', \App\Filament\Pages\Sell::getUrl(), \Filament\Support\Icons\Heroicon::OutlinedShoppingCart, 'filament.app.pages.sell'],
-            ['Home', \Filament\Pages\Dashboard::getUrl(), \Filament\Support\Icons\Heroicon::OutlinedHome, 'filament.app.pages.dashboard'],
-            ['Products', \App\Filament\Resources\Products\ProductResource::getUrl(), \Filament\Support\Icons\Heroicon::OutlinedCube, 'filament.app.resources.products.*'],
-            ['Customers', \App\Filament\Resources\Customers\CustomerResource::getUrl(), \Filament\Support\Icons\Heroicon::OutlinedUsers, 'filament.app.resources.customers.*'],
-            ['Sales', \App\Filament\Resources\Sales\SaleResource::getUrl(), \Filament\Support\Icons\Heroicon::OutlinedReceiptPercent, 'filament.app.resources.sales.*'],
-        ];
+        $items = \App\Support\BottomMenu::items();
     @endphp
-
     <style>
         .bottom-nav {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -31,8 +24,8 @@
     </style>
 
     <nav class="bottom-nav">
-        @foreach ($items as [$label, $url, $icon, $route])
-            <a href="{{ $url }}" wire:navigate @class(['active' => request()->routeIs($route)])>
+        @foreach ($items as [$label, $class, $icon, $route])
+            <a href="{{ $class::getUrl() }}" wire:navigate @class(['active' => request()->routeIs($route)])>
                 <x-filament::icon :icon="$icon" />
                 <span>{{ $label }}</span>
             </a>

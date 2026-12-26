@@ -2,10 +2,13 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\BottomMenu;
 use App\Support\Pin;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -22,6 +25,34 @@ class Settings extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('bottomMenu')
+                ->label('Bottom menu')
+                ->fillForm(fn () => [
+                    'items' => array_map(fn (string $key) => ['menu' => $key], BottomMenu::selected()),
+                ])
+                ->schema([
+                    Repeater::make('items')
+                        ->label('Menus (top is leftmost)')
+                        ->schema([
+                            Select::make('menu')
+                                ->hiddenLabel()
+                                ->options(BottomMenu::options())
+                                ->required()
+                                ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                        ])
+                        ->addActionLabel('Add menu')
+                        ->reorderableWithButtons()
+                        ->minItems(1)
+                        ->maxItems(5),
+                ])
+                ->action(function (array $data) {
+                    BottomMenu::save(array_column($data['items'], 'menu'));
+
+                    Notification::make()->success()->title('Bottom menu saved')->send();
+
+                    $this->redirect(static::getUrl());
+                }),
+
             Action::make('setPin')
                 ->label(fn () => Pin::isSet() ? 'Change PIN' : 'Set PIN')
                 ->schema([
