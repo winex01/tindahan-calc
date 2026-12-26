@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Closure;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Support\Facades\Hash;
@@ -58,11 +59,11 @@ class Pin
         ];
     }
 
-    public static function save(string $pin): string
+    public static function save(string $pin, ?User $user = null): string
     {
         $code = strtoupper(Str::random(10));
 
-        auth()->user()->forceFill([
+        ($user ?? auth()->user())->forceFill([
             'pin' => Hash::make($pin),
             'recovery_code' => Hash::make($code),
         ])->save();
