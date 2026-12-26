@@ -2,12 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Support\Backup;
 use App\Support\BottomMenu;
 use App\Support\Pin;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -18,6 +20,8 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class Settings extends Page
 {
@@ -100,6 +104,50 @@ class Settings extends Page
                         $this->forgotPin(),
                     ]),
             ]);
+    }
+
+    public function backupForm(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Backup')
+                ->description('Save a copy outside this device. Keep it private.')
+                ->footerActions([
+                    Action::make('backup')
+                        ->label('Download backup')
+                        ->action(fn () => response()->download(Backup::create())->deleteFileAfterSend()),
+                    Action::make('restore')
+                        ->label('Restore')
+                        ->color('danger')
+                        ->modalDescription('This replaces all current data with the backup.')
+                        ->schema([
+                            FileUpload::make('file')
+                                ->label('Backup file (.zip)')
+                                ->disk('local')
+                                ->directory('restores')
+                                ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])
+                                ->required(),
+                            Pin::field(),
+                        ])
+                        ->action(function (array $data) {
+                            try {
+                                Backup::restore(Storage::disk('local')->path($data['file']));
+                            } catch (RuntimeException $e) {
+                                Notification::make()->danger()->title($e->getMessage())->send();
+
+                                return;
+                            } finally {
+                                Storage::disk('local')->delete($data['file']);
+                            }
+
+                            Filament::auth()->logout();
+                            session()->invalidate();
+
+                            Notification::make()->success()->title('Backup restored. Log in again.')->send();
+
+                            $this->redirect(Filament::getLoginUrl());
+                        }),
+                ]),
+        ]);
     }
 
     protected function forgotPin(): Action
