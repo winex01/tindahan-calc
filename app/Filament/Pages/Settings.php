@@ -38,7 +38,10 @@ class Settings extends Page
     {
         $this->menuForm->fill(['items' => BottomMenu::selected()]);
         $this->pinForm->fill();
-        $this->storeForm->fill(['store_name' => auth()->user()->store_name]);
+        $this->storeForm->fill([
+            'store_name' => auth()->user()->store_name,
+            'logo' => auth()->user()->logo,
+        ]);
     }
 
     public function storeForm(Schema $schema): Schema
@@ -48,6 +51,15 @@ class Settings extends Page
             ->components([
                 Section::make('Store')
                     ->schema([
+                        FileUpload::make('logo')
+                            ->label('Store logo')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('logos')
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                            ->maxSize(2048),
+
                         TextInput::make('store_name')
                             ->label('Store name')
                             ->placeholder(config('app.name'))
@@ -59,7 +71,7 @@ class Settings extends Page
                             ->action(function () {
                                 auth()->user()->forceFill($this->storeForm->getState())->save();
 
-                                Notification::make()->success()->title('Store name saved')->send();
+                                Notification::make()->success()->title('Store saved')->send();
 
                                 $this->redirect(static::getUrl());
                             }),

@@ -29,8 +29,10 @@ class Backup
 
         $zip->addFile($snapshot, 'database.sqlite');
 
-        foreach (Storage::disk('public')->files('products') as $file) {
-            $zip->addFile(Storage::disk('public')->path($file), $file);
+        foreach (['products', 'logos'] as $directory) {
+            foreach (Storage::disk('public')->files($directory) as $file) {
+                $zip->addFile(Storage::disk('public')->path($file), $file);
+            }
         }
 
         $zip->close();
@@ -80,8 +82,8 @@ class Backup
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $entry = $zip->getNameIndex($i);
 
-            // Only image files directly inside products/
-            if (preg_match('#^products/[^/\\\\]+\.(jpe?g|png|gif|webp|avif|bmp)$#i', $entry)) {
+            // Only image files directly inside products/logos
+            if (preg_match('#^(products|logos)/[^/\\\\]+\.(jpe?g|png|gif|webp|avif|bmp)$#i', $entry)) {
                 Storage::disk('public')->put($entry, $zip->getFromIndex($i));
             }
         }

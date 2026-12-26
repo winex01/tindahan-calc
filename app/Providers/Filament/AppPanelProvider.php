@@ -30,6 +30,13 @@ class AppPanelProvider extends PanelProvider
             ->id('app')
             ->path('/')
             ->brandName(fn () => User::query()->value('store_name') ?: config('app.name'))
+            ->favicon(asset('icon.png'))
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2rem')
+            ->renderHook(
+                PanelsRenderHook::TOPBAR_START,
+                fn () => view('filament.mobile-brand'),
+            )
             ->login(Login::class)
             ->registration(Register::class)
             ->colors([
