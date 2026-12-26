@@ -25,28 +25,20 @@ class Settings extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('bottomMenu')
+                        Action::make('bottomMenu')
                 ->label('Bottom menu')
-                ->fillForm(fn () => [
-                    'items' => array_map(fn (string $key) => ['menu' => $key], BottomMenu::selected()),
-                ])
+                ->fillForm(fn () => ['items' => BottomMenu::selected()])
                 ->schema([
-                    Repeater::make('items')
-                        ->label('Menus (top is leftmost)')
-                        ->schema([
-                            Select::make('menu')
-                                ->hiddenLabel()
-                                ->options(BottomMenu::options())
-                                ->required()
-                                ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
-                        ])
-                        ->addActionLabel('Add menu')
-                        ->reorderableWithButtons()
-                        ->minItems(1)
+                    Select::make('items')
+                        ->label('Menus (first is leftmost)')
+                        ->options(BottomMenu::options())
+                        ->multiple()
+                        ->reorderable()
+                        ->required()
                         ->maxItems(5),
                 ])
                 ->action(function (array $data) {
-                    BottomMenu::save(array_column($data['items'], 'menu'));
+                    BottomMenu::save($data['items']);
 
                     Notification::make()->success()->title('Bottom menu saved')->send();
 
