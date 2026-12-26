@@ -32,11 +32,39 @@ class Settings extends Page
 
     public ?array $menuData = [];
     public ?array $pinData = [];
+    public ?array $storeData = [];
 
     public function mount(): void
     {
         $this->menuForm->fill(['items' => BottomMenu::selected()]);
         $this->pinForm->fill();
+        $this->storeForm->fill(['store_name' => auth()->user()->store_name]);
+    }
+
+    public function storeForm(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('storeData')
+            ->components([
+                Section::make('Store')
+                    ->schema([
+                        TextInput::make('store_name')
+                            ->label('Store name')
+                            ->placeholder(config('app.name'))
+                            ->maxLength(50),
+                    ])
+                    ->footerActions([
+                        Action::make('saveStore')
+                            ->label('Save')
+                            ->action(function () {
+                                auth()->user()->forceFill($this->storeForm->getState())->save();
+
+                                Notification::make()->success()->title('Store name saved')->send();
+
+                                $this->redirect(static::getUrl());
+                            }),
+                    ]),
+            ]);
     }
 
     public function menuForm(Schema $schema): Schema

@@ -1,4 +1,6 @@
 <x-filament-panels::page>
+    {{ $this->storeForm }}
+
     {{ $this->menuForm }}
 
     {{ $this->pinForm }}

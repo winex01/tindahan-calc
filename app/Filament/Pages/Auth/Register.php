@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\Pin;
 use Filament\Auth\Pages\Register as BaseRegister;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
@@ -38,6 +39,7 @@ class Register extends BaseRegister
     public function form(Schema $schema): Schema
     {
         return $schema->components([
+            TextInput::make('store_name')->label('Store name (optional)')->maxLength(50),
             $this->getNameFormComponent(),
             $this->getEmailFormComponent(),
             $this->getPasswordFormComponent(),
@@ -51,6 +53,7 @@ class Register extends BaseRegister
         abort_if(User::exists(), 403);
 
         $user = User::create(Arr::only($data, ['name', 'email', 'password']));
+        $user->forceFill(['store_name' => $data['store_name'] ?? null])->save();
         $code = Pin::save($data['new_pin'], $user);
 
         Notification::make()
