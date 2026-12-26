@@ -60,7 +60,6 @@ class Settings extends Page
                             }),
                         Action::make('resetMenu')
                             ->label('Reset to default')
-                            ->link()
                             ->color('gray')
                             ->requiresConfirmation()
                             ->action(function () {
@@ -107,7 +106,6 @@ class Settings extends Page
     {
         return Action::make('forgotPin')
             ->label('Forgot PIN?')
-            ->link()
             ->color('gray')
             ->visible(fn () => Pin::isSet())
             ->schema([
