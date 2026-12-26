@@ -38,7 +38,7 @@ class BottomMenu
     {
         $saved = json_decode((string) auth()->user()?->bottom_menu, true);
 
-        return $saved ?: ['sell', 'home', 'products', 'customers', 'sales'];
+        return $saved ?: ['home', 'sell', 'products', 'sales', 'settings'];
     }
 
     public static function save(array $keys): void

@@ -25,7 +25,17 @@ class Settings extends Page
     protected function getHeaderActions(): array
     {
         return [
-                        Action::make('bottomMenu')
+            Action::make('resetMenu')
+                ->label('Reset menu')
+                ->color('gray')
+                ->requiresConfirmation()
+                ->action(function () {
+                    auth()->user()->forceFill(['bottom_menu' => null])->save();
+
+                    $this->redirect(static::getUrl());
+                }),
+
+            Action::make('bottomMenu')
                 ->label('Bottom menu')
                 ->fillForm(fn () => ['items' => BottomMenu::selected()])
                 ->schema([
